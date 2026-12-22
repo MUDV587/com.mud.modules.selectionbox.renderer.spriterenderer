@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using MUD.Modules.SelectionBox;
 using MUD.Modules.SelectionBox.Input.Legacy;
-using MUD.Modules.SelectionBox.Render.SpriteRendererBackend;
+using MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend;
 
 namespace MUD.Modules.SelectionBox.Samples.RenderSpriteRenderer {
     [DisallowMultipleComponent]

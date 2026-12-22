@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace MUD.Modules.SelectionBox.Render.SpriteRendererBackend.Tests.PlayMode
+namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests.PlayMode
 {
     public sealed class SpriteSelectionBoxPixelTests
     {

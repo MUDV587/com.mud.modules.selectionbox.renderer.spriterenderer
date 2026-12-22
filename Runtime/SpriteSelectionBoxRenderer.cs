@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MUD.Modules.SelectionBox.Render.SpriteRendererBackend
+namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
 {
     /// <summary>
     /// Thin <see cref="SpriteRenderer"/> adapter: a fill sprite + a ring outline sprite.

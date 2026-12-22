@@ -1,7 +1,7 @@
 {
-  "name": "com.mud.modules.selectionbox.render.spriterenderer",
+  "name": "com.mud.modules.selectionbox.renderer.spriterenderer",
   "version": "0.1.0",
-  "displayName": "MUD.Modules.SelectionBox.Render.SpriteRenderer",
+  "displayName": "MUD.Modules.SelectionBox.Renderer.SpriteRenderer",
   "description": "SpriteRenderer/Sliced sprite based SelectionBox renderer.",
   "unity": "2022.3",
   "license": "MIT",
@@ -9,8 +9,8 @@
   "author": { "name": "MUD", "email": "1071458987@qq.com", "url": "https://github.com/MUDV587" },
   "samples": [
     {
-      "displayName": "MUD.Modules.SelectionBox.Render.SpriteRenderer Demo",
-      "description": "Feature demo for MUD.Modules.SelectionBox.Render.SpriteRenderer. Use with SelectionBox core driver/input/renderer setup.",
+      "displayName": "MUD.Modules.SelectionBox.Renderer.SpriteRenderer Demo",
+      "description": "Feature demo for MUD.Modules.SelectionBox.Renderer.SpriteRenderer. Use with SelectionBox core driver/input/renderer setup.",
       "path": "Samples~/RenderSpriteRendererDemo"
     }
   ]

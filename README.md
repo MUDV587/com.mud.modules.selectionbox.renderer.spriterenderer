@@ -1,4 +1,4 @@
-# MUD.Modules.SelectionBox.Render.SpriteRenderer
+# MUD.Modules.SelectionBox.Renderer.SpriteRenderer
 
 Thin `SpriteRenderer` adapter: a fill `SpriteRenderer` plus a ring outline `SpriteRenderer`. The outline is drawn by a procedural shader (solid, dashed, dotted, rounded corners); a 9-sliced ring sprite is used only when the shader is unavailable.
 
