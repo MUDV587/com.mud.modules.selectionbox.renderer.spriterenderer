@@ -36,7 +36,7 @@ Shader "MUD/SelectionBox/SpriteOutline"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            #include "Packages/com.mud.modules.selectionbox.core/Runtime/Shaders/SelectionBoxOutline.cginc"
+            #include "Packages/com.mud.modules.box.core/Runtime/Shaders/SelectionBoxOutline.cginc"
 
             struct appdata_t
             {

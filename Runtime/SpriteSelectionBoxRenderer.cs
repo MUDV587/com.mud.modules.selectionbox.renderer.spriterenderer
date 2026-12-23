@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
+namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
 {
     /// <summary>
     /// Thin <see cref="SpriteRenderer"/> adapter: a fill sprite + a ring outline sprite.
@@ -9,7 +9,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("MUD/SelectionBox/SpriteRenderer Selection Box Renderer")]
-    public sealed class SpriteSelectionBoxRenderer : MonoBehaviour, ISelectionBoxRenderer, IWorldRectCapable, IScreenOverlayCapable, ISpriteLayeredCapable, INineSliceCapable, IStyleCapable, IDashAnimatedCapable
+    public sealed class SpriteSelectionBoxRenderer : MonoBehaviour, IBoxRenderer, IWorldRectCapable, IScreenOverlayCapable, ISpriteLayeredCapable, INineSliceCapable, IStyleCapable, IDashAnimatedCapable
     {
         [SerializeField] private Camera targetCamera;
         [SerializeField] private float worldY = 0f;
@@ -19,13 +19,13 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
         [SerializeField] private Sprite defaultSprite;
         [SerializeField] private Sprite outlineSprite;
 
-        private const SelectionBoxFeature Features =
-            SelectionBoxFeature.Screen | SelectionBoxFeature.WorldXZ |
-            SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke |
-            SelectionBoxFeature.ScreenPixelStroke | SelectionBoxFeature.WorldUnitStroke |
-            SelectionBoxFeature.Layering | SelectionBoxFeature.NineSlice |
-            SelectionBoxFeature.DashedStroke | SelectionBoxFeature.AnimatedDash |
-            SelectionBoxFeature.CornerRadius | SelectionBoxFeature.DashShape | SelectionBoxFeature.StrokeOffset;
+        private const BoxFeature Features =
+            BoxFeature.Screen | BoxFeature.WorldXZ |
+            BoxFeature.Fill | BoxFeature.Stroke |
+            BoxFeature.ScreenPixelStroke | BoxFeature.WorldUnitStroke |
+            BoxFeature.Layering | BoxFeature.NineSlice |
+            BoxFeature.DashedStroke | BoxFeature.AnimatedDash |
+            BoxFeature.CornerRadius | BoxFeature.DashShape | BoxFeature.StrokeOffset;
 
         private const int RuntimeBorderPx = 8;
 
@@ -38,9 +38,9 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
         private static readonly int CornerRadiusId = Shader.PropertyToID("_CornerRadius");
         private static readonly int DashShapeId = Shader.PropertyToID("_DashShape");
 
-        private SelectionBoxSnapshot _snapshot;
+        private BoxSnapshot _snapshot;
         private bool _visible;
-        private SelectionBoxLayering _layering = SelectionBoxLayering.Default;
+        private BoxLayering _layering = BoxLayering.Default;
         private Sprite _nineSliceSprite;
         private Vector4 _nineSliceBorder;
         private Sprite _nineSliceCacheSource;
@@ -72,7 +72,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
 
         public bool IsSupported => targetCamera != null && fillRenderer != null && outlineRenderer != null;
         public bool IsVisible => IsCurrentlyVisible;
-        public bool Supports(SelectionBoxFeature feature) => (Features & feature) == feature;
+        public bool Supports(BoxFeature feature) => (Features & feature) == feature;
 
         private void OnEnable()
         {
@@ -89,7 +89,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
         private void Update()
         {
             if (!IsCurrentlyVisible || !IsSupported) return;
-            SelectionBoxRenderMath.AdvanceDash(ref _animOffset, _snapshot.Style);
+            BoxRenderMath.AdvanceDash(ref _animOffset, _snapshot.Style);
         }
 
         private void LateUpdate()
@@ -115,7 +115,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             { targetCamera = canvas.worldCamera; }
         }
 
-        public void SetLayering(SelectionBoxLayering layering) { _layering = layering; ApplyLayering(); }
+        public void SetLayering(BoxLayering layering) { _layering = layering; ApplyLayering(); }
 
         public void SetNineSlice(Sprite sprite, Vector4 border)
         {
@@ -124,7 +124,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             if (IsCurrentlyVisible) ApplyVisuals();
         }
 
-        public void SetStyle(SelectionBoxStyle style)
+        public void SetStyle(BoxStyle style)
         {
             _snapshot.Style = style;
             if (IsCurrentlyVisible && IsSupported)
@@ -145,7 +145,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             }
         }
 
-        public void Apply(in SelectionBoxSnapshot snapshot)
+        public void Apply(in BoxSnapshot snapshot)
         {
             _snapshot = snapshot;
             _visible = snapshot.IsVisible;
@@ -234,7 +234,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             CaptureBase();
             var cam = targetCamera;
             var rect = _snapshot.Rect.Rect;
-            _xz = _snapshot.Rect.Space == SelectionBoxSpace.WorldXZ;
+            _xz = _snapshot.Rect.Space == BoxSpace.WorldXZ;
 
             Vector3 fillPos, outlinePos;
             float width, height;
@@ -243,9 +243,9 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             {
                 fillPos = new Vector3(rect.center.x, worldY + _layering.Fill.ZOffset, rect.center.y);
                 outlinePos = new Vector3(rect.center.x, worldY + _layering.Outline.ZOffset, rect.center.y);
-                width = Mathf.Max(SelectionBoxRenderMath.MinSize, rect.width);
-                height = Mathf.Max(SelectionBoxRenderMath.MinSize, rect.height);
-                _ppu = SelectionBoxRenderMath.PixelsPerUnitOnXZ(cam, new Vector3(rect.center.x, worldY, rect.center.y));
+                width = Mathf.Max(BoxRenderMath.MinSize, rect.width);
+                height = Mathf.Max(BoxRenderMath.MinSize, rect.height);
+                _ppu = BoxRenderMath.PixelsPerUnitOnXZ(cam, new Vector3(rect.center.x, worldY, rect.center.y));
                 var rot = Quaternion.Euler(90f, 0f, 0f);
                 fillRenderer.transform.SetPositionAndRotation(fillPos, rot);
                 outlineRenderer.transform.SetPositionAndRotation(outlinePos, rot);
@@ -253,13 +253,13 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             else
             {
                 float dist = Mathf.Max(0.01f, screenDistance);
-                var quad = SelectionBoxQuad.FromScreenRect(cam, rect, dist);
+                var quad = BoxQuad.FromScreenRect(cam, rect, dist);
 
                 fillPos = outlinePos = quad.Center;
                 width = quad.Width;
                 height = quad.Height;
                 var rot = quad.FacingRotation(cam);
-                _ppu = SelectionBoxRenderMath.PixelsPerUnitFacingCamera(cam, quad.Center, dist);
+                _ppu = BoxRenderMath.PixelsPerUnitFacingCamera(cam, quad.Center, dist);
                 fillRenderer.transform.SetPositionAndRotation(fillPos, rot);
                 outlineRenderer.transform.SetPositionAndRotation(outlinePos, rot);
             }
@@ -277,17 +277,17 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             if (fillRenderer == null || outlineRenderer == null) return;
             CaptureBase();
             var style = _snapshot.Style;
-            float opacity = SelectionBoxRenderMath.ResolveOpacity(style);
-            Color fillColor = SelectionBoxRenderMath.WithOpacity(style.FillColor, opacity);
-            Color strokeColor = SelectionBoxRenderMath.WithOpacity(style.StrokeColor, opacity);
+            float opacity = BoxRenderMath.ResolveOpacity(style);
+            Color fillColor = BoxRenderMath.WithOpacity(style.FillColor, opacity);
+            Color strokeColor = BoxRenderMath.WithOpacity(style.StrokeColor, opacity);
 
             bool visible = IsCurrentlyVisible && IsSupported;
             float thicknessWorld = style.StrokeEnabled
-                ? SelectionBoxRenderMath.LengthFromPixels(style.StrokeWidth, style.StrokeSpace, _ppu)
+                ? BoxRenderMath.LengthFromPixels(style.StrokeWidth, style.StrokeSpace, _ppu)
                 : 0f;
-            float offsetWorld = SelectionBoxRenderMath.LengthFromPixels(style.StrokeOffset, style.StrokeSpace, _ppu);
+            float offsetWorld = BoxRenderMath.LengthFromPixels(style.StrokeOffset, style.StrokeSpace, _ppu);
             bool strokeVisible = visible && style.StrokeEnabled && strokeColor.a > 0.001f && thicknessWorld > 0.0001f;
-            float cornerWorld = Mathf.Max(0f, _xz ? style.CornerRadius : style.CornerRadius / Mathf.Max(SelectionBoxRenderMath.MinSize, _ppu));
+            float cornerWorld = Mathf.Max(0f, _xz ? style.CornerRadius : style.CornerRadius / Mathf.Max(BoxRenderMath.MinSize, _ppu));
             float fillInset = strokeVisible ? Mathf.Max(0f, thicknessWorld + offsetWorld) : 0f;
 
             ApplyFill(fillColor, visible && style.FillEnabled && fillColor.a > 0.001f, fillInset, Mathf.Max(0f, cornerWorld - fillInset));
@@ -297,7 +297,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             if (!strokeVisible) return;
 
             var dashMaterial = EnsureDashMaterial();
-            if (dashMaterial != null && (style.LineMode != SelectionBoxLineMode.Solid || cornerWorld > 0.0001f))
+            if (dashMaterial != null && (style.LineMode != BoxLineMode.Solid || cornerWorld > 0.0001f))
             {
                 EnsureWhiteSprite();
                 outlineRenderer.sprite = _whiteSprite;
@@ -331,8 +331,8 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             fillRenderer.enabled = enabled;
             if (!enabled) return;
 
-            float w = Mathf.Max(SelectionBoxRenderMath.MinSize, _rectSize.x - inset * 2f);
-            float h = Mathf.Max(SelectionBoxRenderMath.MinSize, _rectSize.y - inset * 2f);
+            float w = Mathf.Max(BoxRenderMath.MinSize, _rectSize.x - inset * 2f);
+            float h = Mathf.Max(BoxRenderMath.MinSize, _rectSize.y - inset * 2f);
 
             var outlineMaterial = corner > 0.0001f ? EnsureDashMaterial() : null;
             if (outlineMaterial == null)
@@ -374,23 +374,23 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             fillRenderer.SetPropertyBlock(_fillBlock);
         }
 
-        private void ApplyDashBlock(in SelectionBoxStyle style, float thicknessWorld, float cornerWorld)
+        private void ApplyDashBlock(in BoxStyle style, float thicknessWorld, float cornerWorld)
         {
             float scale = Mathf.Max(0.0001f, style.DashScale);
             float dash, gap;
-            if (style.LineMode == SelectionBoxLineMode.Dotted)
+            if (style.LineMode == BoxLineMode.Dotted)
             {
                 dash = thicknessWorld;
                 gap = thicknessWorld * 1.5f;
             }
             else
             {
-                dash = SelectionBoxRenderMath.LengthFromPixels(style.DashLength, style.StrokeSpace, _ppu);
-                gap = SelectionBoxRenderMath.LengthFromPixels(style.GapLength, style.StrokeSpace, _ppu);
+                dash = BoxRenderMath.LengthFromPixels(style.DashLength, style.StrokeSpace, _ppu);
+                gap = BoxRenderMath.LengthFromPixels(style.GapLength, style.StrokeSpace, _ppu);
             }
             dash = Mathf.Max(0.0001f, dash * scale);
             gap = Mathf.Max(0.0001f, gap * scale);
-            float offset = SelectionBoxRenderMath.LengthFromPixels(_animOffset + style.DashOffset, style.StrokeSpace, _ppu);
+            float offset = BoxRenderMath.LengthFromPixels(_animOffset + style.DashOffset, style.StrokeSpace, _ppu);
 
             _block ??= new MaterialPropertyBlock();
             _block.Clear();
@@ -399,7 +399,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend
             _block.SetFloat(DashLengthId, dash);
             _block.SetFloat(GapLengthId, gap);
             _block.SetFloat(DashOffsetId, offset);
-            _block.SetFloat(LineModeId, style.LineMode == SelectionBoxLineMode.Dotted ? 2f : style.LineMode == SelectionBoxLineMode.Solid ? 0f : 1f);
+            _block.SetFloat(LineModeId, style.LineMode == BoxLineMode.Dotted ? 2f : style.LineMode == BoxLineMode.Solid ? 0f : 1f);
             _block.SetFloat(CornerRadiusId, cornerWorld);
             _block.SetFloat(DashShapeId, (float)style.DashShape);
             outlineRenderer.SetPropertyBlock(_block);

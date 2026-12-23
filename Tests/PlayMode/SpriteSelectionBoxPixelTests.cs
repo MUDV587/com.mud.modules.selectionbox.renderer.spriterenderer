@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests.PlayMode
+namespace MUD.Modules.Box.Renderer.SpriteRendererBackend.Tests.PlayMode
 {
     public sealed class SpriteSelectionBoxPixelTests
     {
@@ -36,17 +36,17 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests.PlayMode
             t.GetField("fillRenderer", PrivateInstance).SetValue(r, fill);
             t.GetField("outlineRenderer", PrivateInstance).SetValue(r, outline);
 
-            var style = SelectionBoxStyle.DefaultWorld;
+            var style = BoxStyle.DefaultWorld;
             style.FillEnabled = false;
             style.StrokeColor = Color.white;
             style.StrokeWidth = 0.2f;
             style.StrokeSpace = StrokeSpace.WorldUnits;
-            style.LineMode = SelectionBoxLineMode.Solid;
-            r.Apply(new SelectionBoxSnapshot
+            style.LineMode = BoxLineMode.Solid;
+            r.Apply(new BoxSnapshot
             {
-                Rect = new SelectionBoxRectData { State = SelectionBoxState.Confirmed, Space = SelectionBoxSpace.WorldXZ, Rect = new Rect(-2f, -2f, 4f, 4f) },
+                Rect = new BoxRectData { State = BoxState.Confirmed, Space = BoxSpace.WorldXZ, Rect = new Rect(-2f, -2f, 4f, 4f) },
                 Style = style,
-                Layering = SelectionBoxLayering.Default,
+                Layering = BoxLayering.Default,
             });
 
             yield return null;

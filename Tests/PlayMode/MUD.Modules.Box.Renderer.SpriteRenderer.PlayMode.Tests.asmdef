@@ -1,9 +1,9 @@
 {
-    "name": "MUD.Modules.SelectionBox.Renderer.SpriteRenderer.PlayMode.Tests",
-    "rootNamespace": "MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests.PlayMode",
+    "name": "MUD.Modules.Box.Renderer.SpriteRenderer.PlayMode.Tests",
+    "rootNamespace": "MUD.Modules.Box.Renderer.SpriteRendererBackend.Tests.PlayMode",
     "references": [
-        "MUD.Modules.SelectionBox.Renderer.SpriteRenderer",
-        "MUD.Modules.SelectionBox.Core",
+        "MUD.Modules.Box.Renderer.SpriteRenderer",
+        "MUD.Modules.Box.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

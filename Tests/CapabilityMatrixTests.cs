@@ -1,20 +1,20 @@
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
-using MUD.Modules.SelectionBox;
+using MUD.Modules.Box;
 
-namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests
+namespace MUD.Modules.Box.Renderer.SpriteRendererBackend.Tests
 {
     public sealed class CapabilityMatrixTests
     {
         private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
 
-        private static SelectionBoxSnapshot VisibleSnapshot()
-            => new SelectionBoxSnapshot
+        private static BoxSnapshot VisibleSnapshot()
+            => new BoxSnapshot
             {
-                Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.Screen, Rect = new Rect(0f, 0f, 100f, 100f) },
-                Style = SelectionBoxStyle.DefaultScreen,
-                Layering = SelectionBoxLayering.Default,
+                Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.Screen, Rect = new Rect(0f, 0f, 100f, 100f) },
+                Style = BoxStyle.DefaultScreen,
+                Layering = BoxLayering.Default,
             };
 
         [Test]
@@ -26,29 +26,29 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests
             {
                 var expected = new[]
                 {
-                    SelectionBoxFeature.Screen,
-                    SelectionBoxFeature.WorldXZ,
-                    SelectionBoxFeature.Fill,
-                    SelectionBoxFeature.Stroke,
-                    SelectionBoxFeature.ScreenPixelStroke,
-                    SelectionBoxFeature.WorldUnitStroke,
-                    SelectionBoxFeature.Layering,
-                    SelectionBoxFeature.NineSlice,
-                    SelectionBoxFeature.DashedStroke,
-                    SelectionBoxFeature.AnimatedDash,
-                    SelectionBoxFeature.CornerRadius,
-                    SelectionBoxFeature.DashShape,
-                    SelectionBoxFeature.StrokeOffset,
+                    BoxFeature.Screen,
+                    BoxFeature.WorldXZ,
+                    BoxFeature.Fill,
+                    BoxFeature.Stroke,
+                    BoxFeature.ScreenPixelStroke,
+                    BoxFeature.WorldUnitStroke,
+                    BoxFeature.Layering,
+                    BoxFeature.NineSlice,
+                    BoxFeature.DashedStroke,
+                    BoxFeature.AnimatedDash,
+                    BoxFeature.CornerRadius,
+                    BoxFeature.DashShape,
+                    BoxFeature.StrokeOffset,
                 };
 
-                foreach (SelectionBoxFeature f in System.Enum.GetValues(typeof(SelectionBoxFeature)))
+                foreach (BoxFeature f in System.Enum.GetValues(typeof(BoxFeature)))
                 {
-                    if (f == SelectionBoxFeature.None) continue;
+                    if (f == BoxFeature.None) continue;
                     bool want = System.Array.IndexOf(expected, f) >= 0;
                     Assert.AreEqual(want, r.Supports(f), f.ToString());
                 }
 
-                Assert.IsTrue(r.Supports(SelectionBoxFeature.Screen | SelectionBoxFeature.Stroke));
+                Assert.IsTrue(r.Supports(BoxFeature.Screen | BoxFeature.Stroke));
             }
             finally { Object.DestroyImmediate(go); }
         }
@@ -73,11 +73,11 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests
                 r.ConfigureWorld(cam);
                 Assert.IsTrue(r.IsSupported);
 
-                var visible = new SelectionBoxSnapshot
+                var visible = new BoxSnapshot
                 {
-                    Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
-                    Style = SelectionBoxStyle.DefaultScreen,
-                    Layering = SelectionBoxLayering.Default,
+                    Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
+                    Style = BoxStyle.DefaultScreen,
+                    Layering = BoxLayering.Default,
                 };
                 Assert.IsFalse(r.IsVisible);
                 r.Apply(visible);
@@ -86,7 +86,7 @@ namespace MUD.Modules.SelectionBox.Renderer.SpriteRendererBackend.Tests
                 Assert.IsFalse(r.IsVisible);
                 r.SetVisible(true);
                 Assert.IsTrue(r.IsVisible);
-                r.Apply(SelectionBoxSnapshot.Hidden);
+                r.Apply(BoxSnapshot.Hidden);
                 Assert.IsFalse(r.IsVisible);
                 r.SetVisible(true);
                 Assert.IsFalse(r.IsVisible);
