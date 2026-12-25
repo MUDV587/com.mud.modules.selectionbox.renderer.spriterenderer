@@ -70,12 +70,19 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
 
         private bool IsCurrentlyVisible => _visible && _snapshot.IsVisible;
 
-        public bool IsSupported => targetCamera != null && fillRenderer != null && outlineRenderer != null;
+        public bool IsSupported => ResolveCamera() != null && fillRenderer != null && outlineRenderer != null;
+
+        private Camera ResolveCamera()
+        {
+            if (targetCamera == null) targetCamera = Camera.main;
+            return targetCamera;
+        }
         public bool IsVisible => IsCurrentlyVisible;
         public bool Supports(BoxFeature feature) => (Features & feature) == feature;
 
         private void OnEnable()
         {
+            ApplyVisibility();
             if (IsCurrentlyVisible && IsSupported)
             {
                 ApplyTransform();
@@ -94,7 +101,12 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
 
         private void LateUpdate()
         {
-            if (!IsCurrentlyVisible || !IsSupported) return;
+            if (!IsCurrentlyVisible) return;
+            if (!IsSupported)
+            {
+                ApplyVisibility();
+                return;
+            }
             ApplyTransform();
             ApplyVisuals();
         }
@@ -204,8 +216,8 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
                     outlineRenderer.sprite = _baseOutlineSprite;
                     outlineRenderer.sharedMaterial = _baseOutlineMaterial;
                     outlineRenderer.drawMode = _baseOutlineDrawMode;
+                    outlineRenderer.transform.localScale = _baseOutlineScale;
                 }
-                outlineRenderer.transform.localScale = _baseOutlineScale;
             }
             DestroyRuntimeBorder();
             DestroyDashAssets();
@@ -231,8 +243,13 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
 
         private void ApplyTransform()
         {
+            var cam = ResolveCamera();
+            if (cam == null) return;
+            // Apply the serialized fallback sprites before capturing the base state, otherwise
+            // _baseFillSprite stays null and the ApplyFill fallback would clear the sprite again.
+            if (fillRenderer.sprite == null && defaultSprite != null) fillRenderer.sprite = defaultSprite;
+            if (outlineRenderer.sprite == null && outlineSprite != null) outlineRenderer.sprite = outlineSprite;
             CaptureBase();
-            var cam = targetCamera;
             var rect = _snapshot.Rect.Rect;
             _xz = _snapshot.Rect.Space == BoxSpace.WorldXZ;
 
@@ -266,8 +283,6 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
 
             var size = new Vector2(width, height);
             _rectSize = size;
-            if (fillRenderer.sprite == null && defaultSprite != null) fillRenderer.sprite = defaultSprite;
-            if (outlineRenderer.sprite == null && outlineSprite != null) outlineRenderer.sprite = outlineSprite;
             fillRenderer.drawMode = SpriteDrawMode.Sliced;
             fillRenderer.size = size;
         }
@@ -297,7 +312,7 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
             if (!strokeVisible) return;
 
             var dashMaterial = EnsureDashMaterial();
-            if (dashMaterial != null && (style.LineMode != BoxLineMode.Solid || cornerWorld > 0.0001f))
+            if (dashMaterial != null && (style.LineMode != BoxLineMode.Solid || (cornerWorld > 0.0001f && _nineSliceSprite == null)))
             {
                 EnsureWhiteSprite();
                 outlineRenderer.sprite = _whiteSprite;
@@ -320,6 +335,10 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend
             }
             else
             {
+                // The scene-provided base sprite is only a placeholder (the demos assign the same
+                // filled sprite to both renderers). Using it as the outline would paint the whole
+                // rect with the stroke color and hide the fill, so the square solid outline always
+                // uses the runtime ring, which also bakes StrokeWidth into its border.
                 EnsureRuntimeBorderSprite(thicknessWorld);
                 outlineRenderer.sprite = _runtimeBorderSprite;
             }

@@ -140,6 +140,42 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend.Tests
         }
 
         [Test]
+        public void OnEnable_Disables_Renderers_While_Hidden()
+        {
+            var host = new GameObject("SpriteSelectionBoxRendererEnableTest");
+            var camGo = new GameObject("SpriteSelectionBoxRendererEnableTestCamera");
+            var fillGo = new GameObject("SpriteSelectionBoxRendererEnableTestFill");
+            var outlineGo = new GameObject("SpriteSelectionBoxRendererEnableTestOutline");
+            var r = host.AddComponent<SpriteSelectionBoxRenderer>();
+            var cam = camGo.AddComponent<Camera>();
+            var fill = fillGo.AddComponent<SpriteRenderer>();
+            var outline = outlineGo.AddComponent<SpriteRenderer>();
+            fill.enabled = true;
+            outline.enabled = true;
+            try
+            {
+                var t = typeof(SpriteSelectionBoxRenderer);
+                t.GetField("fillRenderer", PrivateInstance).SetValue(r, fill);
+                t.GetField("outlineRenderer", PrivateInstance).SetValue(r, outline);
+                r.ConfigureWorld(cam);
+
+                // No snapshot applied yet: enabling the renderer must hide both SpriteRenderers
+                // instead of leaving whatever was enabled in the scene visible.
+                t.GetMethod("OnEnable", PrivateInstance).Invoke(r, null);
+                Assert.IsFalse(fill.enabled);
+                Assert.IsFalse(outline.enabled);
+            }
+            finally
+            {
+                r.Dispose();
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(camGo);
+                Object.DestroyImmediate(fillGo);
+                Object.DestroyImmediate(outlineGo);
+            }
+        }
+
+        [Test]
         public void Dispose_DoesNotDestroyHost_And_RestoresRenderers()
         {
             var host = new GameObject("SpriteSelectionBoxRendererDisposeTest");
@@ -182,6 +218,72 @@ namespace MUD.Modules.Box.Renderer.SpriteRendererBackend.Tests
                 Object.DestroyImmediate(camGo);
                 Object.DestroyImmediate(fillGo);
                 Object.DestroyImmediate(outlineGo);
+            }
+        }
+
+        [Test]
+        public void Solid_Outline_Uses_Runtime_Ring_Even_When_Base_Sprite_Is_Filled()
+        {
+            var host = new GameObject("SpriteSelectionBoxRendererSolidColorTest");
+            var camGo = new GameObject("SpriteSelectionBoxRendererSolidColorTestCamera");
+            var fillGo = new GameObject("SpriteSelectionBoxRendererSolidColorTestFill");
+            var outlineGo = new GameObject("SpriteSelectionBoxRendererSolidColorTestOutline");
+            var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            for (int y = 0; y < 4; y++)
+                for (int x = 0; x < 4; x++)
+                    tex.SetPixel(x, y, Color.white);
+            tex.Apply();
+            var filled = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f, 0,
+                SpriteMeshType.FullRect, new Vector4(1f, 1f, 1f, 1f));
+            var r = host.AddComponent<SpriteSelectionBoxRenderer>();
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5f;
+            cam.transform.position = new Vector3(0f, 0f, -10f);
+            var fill = fillGo.AddComponent<SpriteRenderer>();
+            var outline = outlineGo.AddComponent<SpriteRenderer>();
+            // Demo scenes assign the same filled sprite to both renderers (and to outlineSprite).
+            fill.sprite = filled;
+            outline.sprite = filled;
+            try
+            {
+                var t = typeof(SpriteSelectionBoxRenderer);
+                t.GetField("fillRenderer", PrivateInstance).SetValue(r, fill);
+                t.GetField("outlineRenderer", PrivateInstance).SetValue(r, outline);
+                t.GetField("outlineSprite", PrivateInstance).SetValue(r, filled);
+                r.ConfigureWorld(cam);
+
+                var style = BoxStyle.DefaultScreen;
+                style.FillColor = new Color(0.2f, 0.4f, 1f, 0.25f);
+                style.StrokeColor = new Color(1f, 0.2f, 0.1f, 1f);
+                style.StrokeWidth = 4f;
+                r.Apply(new BoxSnapshot
+                {
+                    Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.Screen, Rect = new Rect(0f, 0f, 100f, 100f) },
+                    Style = style,
+                    Layering = BoxLayering.Default,
+                });
+
+                Assert.IsTrue(fill.enabled);
+                Assert.IsTrue(outline.enabled);
+                Assert.AreNotSame(filled, outline.sprite, "solid outline must not reuse the filled base sprite as the outline shape");
+                Assert.AreEqual("SelectionBoxSpriteBorder", outline.sprite.name);
+                Assert.AreSame(filled, fill.sprite);
+                Assert.AreEqual(new Color(0.2f, 0.4f, 1f, 0.25f), fill.color);
+                Assert.AreEqual(new Color(1f, 0.2f, 0.1f, 1f), outline.color);
+
+                r.Dispose();
+                Assert.AreSame(filled, outline.sprite, "Dispose restores the scene-provided base sprite");
+            }
+            finally
+            {
+                r.Dispose();
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(camGo);
+                Object.DestroyImmediate(fillGo);
+                Object.DestroyImmediate(outlineGo);
+                Object.DestroyImmediate(filled);
+                Object.DestroyImmediate(tex);
             }
         }
     }
